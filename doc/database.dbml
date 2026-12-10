@@ -1,0 +1,119 @@
+Project bank_public_info_collector {
+  database_type: 'SQLite'
+  Note: '''
+  银行公开信息采集首版配置数据库，保存站点、抓取规则、审批信息及 AD 角色映射。
+  所有时间戳使用固定格式的 UTC ISO 8601 文本。应用在每个 SQLite 连接上启用外键。
+  '''
+}
+
+Table ad_group_role_mappings {
+  ad_group TEXT [not null, note: '应用与 AD 集成时用于匹配组成员关系的规范组标识。']
+  role TEXT [not null, note: '取值为 maker 或 checker。']
+
+  indexes {
+    (ad_group, role) [pk]
+  }
+
+  Note: '''
+  每行把一个 AD Group 映射到一个应用角色。同一个组可以通过两条映射授予两个角色。
+  应用按员工的 AD 组成员关系判定角色。审批时还需用员工编号校验 Maker 与 Checker 为不同员工。
+  '''
+}
+
+Table sites {
+  site_id INTEGER [pk]
+  site_key TEXT [not null, unique]
+}
+
+Table rule_site_versions {
+  rule_site_version_id INTEGER [pk]
+  site_id INTEGER [not null]
+  version_no INTEGER [not null, note: '站点内的正整数版本号。']
+  base_rule_site_version_id INTEGER [note: 'Maker 发起修改时所依据的生效版本，用于生成差异和检测过期提交。']
+  site_name TEXT [not null, note: '此版本中的站点显示名称。']
+  is_enabled INTEGER [not null, default: 1, note: '1 表示启用，0 表示停用。启停随规则版本审批生效。']
+  user_agent TEXT [not null, note: '标识爬虫的 User-Agent 请求头。']
+  accept_header TEXT [note: '可选的 Accept 请求头。']
+  accept_language TEXT [note: '可选的 Accept-Language 请求头。']
+  timeout_seconds INTEGER [not null, note: '请求超时秒数，须为正整数。']
+  min_interval_seconds REAL [not null, note: '同一站点的最小请求间隔秒数，须为非负数。']
+  max_retries INTEGER [not null, note: '请求的最大重试次数，0 表示只执行首次请求。']
+  status TEXT [not null, default: 'draft', note: '取值为 draft、pending、approved、rejected 或 archived。']
+  maker_staff_id TEXT [not null, note: '创建并提交草稿的 Maker 员工编号，由 8 位数字组成，保留前导零。']
+  maker_staff_name TEXT [not null, note: '草稿所属 Maker 的姓名。']
+  created_at TEXT [not null, note: '创建站点规则草稿的 UTC 时间。']
+  submitted_at TEXT [note: 'Maker 提交整版规则的 UTC 时间。草稿阶段为空，进入待审时填写。']
+  checker_staff_id TEXT [note: '审批时的员工编号，由 8 位数字组成，保留前导零。']
+  checker_staff_name TEXT
+  reviewed_at TEXT [note: 'Checker 批准或驳回的 UTC 时间。']
+  review_comment TEXT
+
+  indexes {
+    (site_id, version_no) [unique]
+    (site_id, rule_site_version_id) [unique]
+    (status, submitted_at)
+  }
+
+  Note: '''
+  Maker 基于当前生效版本创建站点草稿。首版草稿的基础版本为空。
+  Maker 可分别保存草稿中的站点设置、页面和数据项。保存时在实际变更行记录操作人和操作时间。
+  提交时在同一事务内校验整份站点规则、填写 submitted_at 并将同一版本从 draft 转为 pending。提交后固定该版本配置。
+  与基础版本比较识别变更。实际变更行记录操作人及操作时间，原样复制的行沿用上一版的变更信息。
+  删除在发生删除的版本中以 deleted 行留档，保留删除前的配置。后续版本从基础版本复制配置时跳过 deleted 行。
+  应用以数据库记录为准，可按版本生成包含 pages 和 data_items 的站点 YAML。导出和采集只使用未删除的页面和数据项。
+  每个站点最多有一条 approved 版本。该记录的 rule_site_version_id 即生效版本编号。首次批准前没有生效版本。
+  批准时在同一 SQLite 写事务内核对基础版本，将原 approved 版本改为 archived，再将待审版本改为 approved 并记录审批信息。
+  archived 版本保留原批准人和批准时间。驳回时只更新待审版本的审批信息和状态。
+  SQLite 建表时对 status 为 approved 的记录按 site_id 建立部分唯一索引，以保证同一站点最多有一个获批版本。
+  定时采集先按站点读取 approved 版本，再根据该版本的 is_enabled 决定是否采集。
+  基础版本可以为空，填写时须指向另一版本。Maker 与 Checker 的员工编号必须不同。
+  Checker 只处理 pending 版本。草稿和待审时 Checker 的编号、姓名和审批时间为空。批准或驳回后，这三项必填。
+  应用管理认证和授权，为后续 LDAP 集成预留。审批记录保存操作当时的员工编号和姓名。
+  Checker 的审批接口只提供配置差异和审批信息。结果表格与批次 CSV 使用独立权限。
+  '''
+}
+
+Table rule_pages {
+  rule_page_id INTEGER [pk]
+  rule_site_version_id INTEGER [not null]
+  page_key TEXT [not null, note: '同一站点跨版本识别同一页面的键。']
+  page_name TEXT [not null, note: '用于描述页面内容的名称。']
+  page_url TEXT [not null]
+  change_type TEXT [not null, note: '最近一次实际变更的动作。取值为 created、updated 或 deleted。']
+  changed_by_staff_id TEXT [not null, note: '执行变更的员工编号，由 8 位数字组成，保留前导零。']
+  changed_by_staff_name TEXT [not null, note: '执行变更时的员工姓名。']
+  changed_at TEXT [not null, note: '执行变更的 UTC 时间。']
+
+  indexes {
+    (rule_site_version_id, page_key) [unique]
+  }
+
+  Note: '按 page_key 对照基础版本。删除页面时，同一版本中的下属数据项也记录为 deleted，并记录该次删除的操作人和时间。'
+}
+
+Table rule_data_items {
+  rule_data_item_id INTEGER [pk]
+  rule_page_id INTEGER [not null]
+  data_item_key TEXT [not null, note: '同一页面跨版本识别同一数据项的键。']
+  data_item_name TEXT [not null]
+  selector_type TEXT [not null, note: '取值为 xpath 或 css。']
+  selector TEXT [not null, note: '用于提取数据的 XPath 或 CSS 表达式。']
+  extract TEXT [note: 'CSS 提取方式，取值为 text 或 attribute。XPath 由表达式指定提取目标。']
+  attribute_name TEXT [note: 'CSS 提取方式为 attribute 时必填。']
+  data_type TEXT [not null, note: '取值为 text、integer、decimal、date 或 percent。引擎按目标类型执行固定转换。']
+  change_type TEXT [not null, note: '最近一次实际变更的动作。取值为 created、updated 或 deleted。']
+  changed_by_staff_id TEXT [not null, note: '执行变更的员工编号，由 8 位数字组成，保留前导零。']
+  changed_by_staff_name TEXT [not null, note: '执行变更时的员工姓名。']
+  changed_at TEXT [not null, note: '执行变更的 UTC 时间。']
+
+  indexes {
+    (rule_page_id, data_item_key) [unique]
+  }
+
+  Note: '按 page_key 和 data_item_key 对照基础版本。单独修改数据项时，更新该数据项的变更信息；页面配置的变更信息沿用上一版。'
+}
+
+Ref: rule_site_versions.site_id > sites.site_id
+Ref: rule_site_versions.(site_id, base_rule_site_version_id) > rule_site_versions.(site_id, rule_site_version_id)
+Ref: rule_pages.rule_site_version_id > rule_site_versions.rule_site_version_id
+Ref: rule_data_items.rule_page_id > rule_pages.rule_page_id

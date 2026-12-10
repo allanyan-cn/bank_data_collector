@@ -1,0 +1,32 @@
+site_key: citibank_hk
+site_name: 花旗銀行（香港）
+is_enabled: true
+request:
+  user_agent: "BankPublicInfoCollector/1.0"
+  accept_language: "zh-HK"
+  timeout_seconds: 10
+  min_interval_seconds: 2
+  max_retries: 1
+pages:
+  - page_key: hkd_savings_rates
+    page_name: 是日存款利率及外幣匯率
+    page_url: "https://www.citibank.com.hk/chinese/personal-banking/interest-and-foreign-exchange-rates/?lid=HKZHCBLGNLNTLInterestRateOfTheDayBABN"
+    data_items:
+      - data_item_key: hkd_savings_rate
+        data_item_name: 港元儲蓄年利率
+        selector_type: xpath
+        selector: >-
+          //table[.//th[normalize-space(.)='儲蓄利率']]//tr[td[1][normalize-space(.)='港元']]/td[2]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: usd_savings_rate
+        data_item_name: 美元儲蓄年利率
+        selector_type: xpath
+        selector: >-
+          //table[.//th[normalize-space(.)='儲蓄利率']]//tr[td[1][normalize-space(.)='美元']]/td[2]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: cny_savings_rate
+        data_item_name: 人民幣儲蓄年利率
+        selector_type: xpath
+        selector: >-
+          //table[.//th[normalize-space(.)='儲蓄利率']]//tr[td[1][normalize-space(.)='人民幣']]/td[2]//text()[contains(., '%')]
+        data_type: percent

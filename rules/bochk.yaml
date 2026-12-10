@@ -1,0 +1,157 @@
+site_key: bochk
+site_name: 中國銀行（香港）
+is_enabled: true
+request:
+  user_agent: "BankPublicInfoCollector/1.0"
+  accept_language: "zh-HK"
+  timeout_seconds: 10
+  min_interval_seconds: 2
+  max_retries: 1
+pages:
+  - page_key: time_deposit_promotions
+    page_name: 定期存款優惠
+    page_url: "https://www.bochk.com/tc/deposits/promotion/timedeposits.html"
+    data_items:
+      # 新資金優惠依貨幣、存期及理財服務分開記錄。
+      # 港元及美元的 12 個月欄位列為「-」，因此沒有對應利率項目。
+      - data_item_key: new_funds_hkd_3m_wealth
+        data_item_name: 新資金特優定期存款｜港元｜3個月｜私人財富／中銀理財
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[3][translate(normalize-space(.), '  ', '')='3個月']]
+          //tr[td[1][normalize-space(.)='港元'] and td[2][contains(., '私人財富')]]/td[3]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_hkd_6m_wealth
+        data_item_name: 新資金特優定期存款｜港元｜6個月｜私人財富／中銀理財
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[4][translate(normalize-space(.), '  ', '')='6個月']]
+          //tr[td[1][normalize-space(.)='港元'] and td[2][contains(., '私人財富')]]/td[4]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_hkd_3m_other
+        data_item_name: 新資金特優定期存款｜港元｜3個月｜智盈理財／自在理財／其他個人客戶
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[3][translate(normalize-space(.), '  ', '')='3個月']]
+          //tr[td[1][contains(., '其他個人客戶')] and preceding-sibling::tr[1]/td[1][normalize-space(.)='港元']]/td[2]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_hkd_6m_other
+        data_item_name: 新資金特優定期存款｜港元｜6個月｜智盈理財／自在理財／其他個人客戶
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[4][translate(normalize-space(.), '  ', '')='6個月']]
+          //tr[td[1][contains(., '其他個人客戶')] and preceding-sibling::tr[1]/td[1][normalize-space(.)='港元']]/td[3]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_usd_3m_wealth
+        data_item_name: 新資金特優定期存款｜美元｜3個月｜私人財富／中銀理財
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[3][translate(normalize-space(.), '  ', '')='3個月']]
+          //tr[td[1][normalize-space(.)='美元'] and td[2][contains(., '私人財富')]]/td[3]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_usd_6m_wealth
+        data_item_name: 新資金特優定期存款｜美元｜6個月｜私人財富／中銀理財
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[4][translate(normalize-space(.), '  ', '')='6個月']]
+          //tr[td[1][normalize-space(.)='美元'] and td[2][contains(., '私人財富')]]/td[4]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_usd_3m_other
+        data_item_name: 新資金特優定期存款｜美元｜3個月｜智盈理財／自在理財／其他個人客戶
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[3][translate(normalize-space(.), '  ', '')='3個月']]
+          //tr[td[1][contains(., '其他個人客戶')] and preceding-sibling::tr[1]/td[1][normalize-space(.)='美元']]/td[2]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_usd_6m_other
+        data_item_name: 新資金特優定期存款｜美元｜6個月｜智盈理財／自在理財／其他個人客戶
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[4][translate(normalize-space(.), '  ', '')='6個月']]
+          //tr[td[1][contains(., '其他個人客戶')] and preceding-sibling::tr[1]/td[1][normalize-space(.)='美元']]/td[3]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_cny_3m_wealth
+        data_item_name: 新資金特優定期存款｜人民幣｜3個月｜私人財富／中銀理財
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[3][translate(normalize-space(.), '  ', '')='3個月']]
+          //tr[td[1][normalize-space(.)='人民幣'] and td[2][contains(., '私人財富')]]/td[3]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_cny_6m_wealth
+        data_item_name: 新資金特優定期存款｜人民幣｜6個月｜私人財富／中銀理財
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[4][translate(normalize-space(.), '  ', '')='6個月']]
+          //tr[td[1][normalize-space(.)='人民幣'] and td[2][contains(., '私人財富')]]/td[4]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_cny_12m_wealth
+        data_item_name: 新資金特優定期存款｜人民幣｜12個月｜私人財富／中銀理財
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[5][translate(normalize-space(.), '  ', '')='12個月']]
+          //tr[td[1][normalize-space(.)='人民幣'] and td[2][contains(., '私人財富')]]/td[5]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_cny_3m_other
+        data_item_name: 新資金特優定期存款｜人民幣｜3個月｜智盈理財／自在理財／其他個人客戶
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[3][translate(normalize-space(.), '  ', '')='3個月']]
+          //tr[td[1][contains(., '其他個人客戶')] and preceding-sibling::tr[1]/td[1][normalize-space(.)='人民幣']]/td[2]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_cny_6m_other
+        data_item_name: 新資金特優定期存款｜人民幣｜6個月｜智盈理財／自在理財／其他個人客戶
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[4][translate(normalize-space(.), '  ', '')='6個月']]
+          //tr[td[1][contains(., '其他個人客戶')] and preceding-sibling::tr[1]/td[1][normalize-space(.)='人民幣']]/td[3]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: new_funds_cny_12m_other
+        data_item_name: 新資金特優定期存款｜人民幣｜12個月｜智盈理財／自在理財／其他個人客戶
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='新資金特優定期存款']][.//th[5][translate(normalize-space(.), '  ', '')='12個月']]
+          //tr[td[1][contains(., '其他個人客戶')] and preceding-sibling::tr[1]/td[1][normalize-space(.)='人民幣']]/td[4]//text()[contains(., '%')]
+        data_type: percent
+      # 兌換資金優惠另有 7 天及 1 個月利率。
+      - data_item_key: fx_hkd_7d
+        data_item_name: 兌換資金定期｜港元｜7天
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='特優港元定期存款優惠']][.//th[1][translate(normalize-space(.), '  ', '')='港元']]
+          //tr[td[1][translate(normalize-space(.), '  ', '')='7天']]/td[2]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: fx_hkd_1m
+        data_item_name: 兌換資金定期｜港元｜1個月
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='特優港元定期存款優惠']][.//th[1][translate(normalize-space(.), '  ', '')='港元']]
+          //tr[td[1][translate(normalize-space(.), '  ', '')='1個月']]/td[2]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: fx_usd_7d
+        data_item_name: 兌換資金定期｜美元｜7天
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='特優人民幣及外幣定期存款優惠']][.//th[6][translate(normalize-space(.), '  ', '')='美元']]
+          //tr[td[1][translate(normalize-space(.), '  ', '')='7天']]/td[7]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: fx_usd_1m
+        data_item_name: 兌換資金定期｜美元｜1個月
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='特優人民幣及外幣定期存款優惠']][.//th[6][translate(normalize-space(.), '  ', '')='美元']]
+          //tr[td[1][translate(normalize-space(.), '  ', '')='1個月']]/td[7]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: fx_cny_7d
+        data_item_name: 兌換資金定期｜人民幣｜7天
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='特優人民幣及外幣定期存款優惠']][.//th[5][translate(normalize-space(.), '  ', '')='人民幣']]
+          //tr[td[1][translate(normalize-space(.), '  ', '')='7天']]/td[6]//text()[contains(., '%')]
+        data_type: percent
+      - data_item_key: fx_cny_1m
+        data_item_name: 兌換資金定期｜人民幣｜1個月
+        selector_type: xpath
+        selector: >-
+          //table[preceding::h1[1][translate(normalize-space(.), '  ', '')='特優人民幣及外幣定期存款優惠']][.//th[5][translate(normalize-space(.), '  ', '')='人民幣']]
+          //tr[td[1][translate(normalize-space(.), '  ', '')='1個月']]/td[6]//text()[contains(., '%')]
+        data_type: percent
