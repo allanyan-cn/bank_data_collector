@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>银行公开信息采集工作台</title>
+<style>html{color-scheme:light dark}body{margin:0;padding:16px;box-sizing:border-box}</style>
+<script>
+window.openai = {
+  get widgetState() {
+    try {return JSON.parse(localStorage.getItem('bank-collection-prototype-v1'));} catch {return null;}
+  },
+  async setWidgetState(state) {
+    try {localStorage.setItem('bank-collection-prototype-v1', JSON.stringify(state));} catch {}
+  }
+};
+</script>
+</head>
+<body>
+<div id="bank-collection-workspace" lang="zh-CN">
+  <style>
+    #bank-collection-workspace{color-scheme:light dark;--paper:light-dark(#fff,#161f29);--canvas:light-dark(#f6f8fa,#101721);--ink:light-dark(#17283c,#eef3f8);--muted:light-dark(#536577,#a8b8c7);--line:light-dark(#e1e8ee,#334253);--soft:light-dark(#eff5f8,#202d3b);--rail:light-dark(#11283d,#0d1620);--rail-ink:#e9f2f8;--rail-muted:#a9bed0;--active:light-dark(#06746e,#6ee0cc);--active-ink:light-dark(#fff,#102722);--mint:light-dark(#e2f4ef,#1a3c36);--mint-ink:light-dark(#066356,#a2edda);--amber:light-dark(#fff1da,#40331d);--amber-ink:light-dark(#795016,#ffd68d);--red:light-dark(#fae9e7,#492b30);--red-ink:light-dark(#a73339,#ffadb2);--blue:light-dark(#e9f2fa,#23394e);--blue-ink:light-dark(#345c80,#acd3f5);font:14px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    #bank-collection-workspace,#bank-collection-workspace *{box-sizing:border-box}
+    #bank-collection-workspace [hidden]{display:none!important}
+    #bank-collection-workspace button,#bank-collection-workspace input,#bank-collection-workspace select,#bank-collection-workspace textarea{font:inherit}
+    #bank-collection-workspace button:focus-visible,#bank-collection-workspace a:focus-visible,#bank-collection-workspace input:focus-visible,#bank-collection-workspace select:focus-visible,#bank-collection-workspace textarea:focus-visible{outline:2px solid var(--active);outline-offset:2px}
+    #bank-collection-workspace h1,#bank-collection-workspace h2,#bank-collection-workspace h3,#bank-collection-workspace p{margin:0}
+    #bank-collection-workspace h1{font-size:27px;line-height:1.26;letter-spacing:-.035em}
+    #bank-collection-workspace h2{font-size:16px;letter-spacing:-.02em}
+    #bank-collection-workspace h3{font-size:14px}
+    #bank-collection-workspace small{font-size:12px;color:var(--muted)}
+    #bank-collection-workspace code{font:12px/1.65 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}
+    #bank-collection-workspace a{color:var(--active)}
+    #bank-collection-workspace .bc-shell{display:grid;grid-template-columns:164px minmax(0,1fr);min-height:590px}
+    #bank-collection-workspace .bc-rail{background:var(--rail);color:var(--rail-ink);padding:20px 10px 14px;display:flex;flex-direction:column;gap:26px}
+    #bank-collection-workspace .bc-brand{display:flex;align-items:center;gap:9px;padding:0 5px;color:var(--rail-ink);min-height:34px}
+    #bank-collection-workspace .bc-mark{width:32px;height:32px;border-radius:9px;background:#b9efe5;color:#153d41;display:grid;place-items:center;flex:none}
+    #bank-collection-workspace .bc-brand strong{font-size:15px;line-height:1.2;font-weight:650}
+    #bank-collection-workspace .bc-nav{display:grid;gap:5px}
+    #bank-collection-workspace .bc-nav button{border:0;background:transparent;color:var(--rail-muted);display:flex;align-items:center;gap:8px;text-align:left;padding:9px;border-radius:7px;white-space:nowrap;width:100%}
+    #bank-collection-workspace .bc-nav button[aria-current="page"]{background:#27445a;color:#f7fcff;box-shadow:inset 2px 0 #6dd0bf}
+    #bank-collection-workspace .bc-nav button:hover{background:#253e52;color:#fff}
+    #bank-collection-workspace .bc-nav .bc-count{margin-left:auto;background:#38566a;border-radius:10px;padding:0 6px;color:#eff9fe;font-size:11px}
+    #bank-collection-workspace .bc-content{min-width:0}
+    #bank-collection-workspace .bc-top{min-height:65px;border-bottom:1px solid var(--line);background:var(--paper);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 22px;flex-wrap:wrap}
+    #bank-collection-workspace .bc-crumb{color:var(--muted);display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:12px}
+    #bank-collection-workspace .bc-crumb strong{color:var(--ink)}
+    #bank-collection-workspace .bc-identity{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+    #bank-collection-workspace .bc-identity select{min-height:32px;width:auto;padding:4px 7px}
+    #bank-collection-workspace .bc-main{padding:23px 22px 25px;display:grid;align-content:start;gap:16px;min-width:0}
+    #bank-collection-workspace .bc-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    #bank-collection-workspace .bc-head p{color:var(--muted);margin-top:6px}
+    #bank-collection-workspace .bc-surface{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0}
+    #bank-collection-workspace .bc-surface-head{padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+    #bank-collection-workspace .bc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #bank-collection-workspace .bc-spread{justify-content:space-between}
+    #bank-collection-workspace .bc-muted{color:var(--muted)}
+    #bank-collection-workspace .bc-stack{display:grid;align-content:start;gap:13px;min-width:0}
+    #bank-collection-workspace .bc-btn{color:var(--ink);background:var(--paper);min-height:34px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:5px 10px;text-decoration:none;font-weight:530}
+    #bank-collection-workspace .bc-btn:hover{background:var(--soft)}
+    #bank-collection-workspace .bc-primary{color:var(--active-ink);background:var(--active);border-color:transparent}
+    #bank-collection-workspace .bc-primary:hover{background:color-mix(in srgb,var(--active) 90%,var(--ink))}
+    #bank-collection-workspace .bc-quiet{color:var(--active);background:transparent;border-color:transparent;padding-inline:5px}
+    #bank-collection-workspace .bc-danger{color:var(--red-ink)}
+    #bank-collection-workspace button:disabled{opacity:.50}
+    #bank-collection-workspace .bc-badge{font-size:12px;font-weight:580;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--muted)}
+    #bank-collection-workspace .bc-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+    #bank-collection-workspace .bc-mint{background:var(--mint);color:var(--mint-ink)}
+    #bank-collection-workspace .bc-amber{background:var(--amber);color:var(--amber-ink)}
+    #bank-collection-workspace .bc-red{background:var(--red);color:var(--red-ink)}
+    #bank-collection-workspace .bc-blue{background:var(--blue);color:var(--blue-ink)}
+    #bank-collection-workspace .bc-tablewrap{overflow-x:auto}
+    #bank-collection-workspace table{width:100%;border-collapse:collapse;text-align:left}
+    #bank-collection-workspace th{color:var(--muted);background:var(--canvas);font-size:12px;font-weight:560;white-space:nowrap}
+    #bank-collection-workspace td,#bank-collection-workspace th{padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}
+    #bank-collection-workspace td:first-child,#bank-collection-workspace th:first-child{padding-left:14px}
+    #bank-collection-workspace td:last-child,#bank-collection-workspace th:last-child{padding-right:14px}
+    #bank-collection-workspace .bc-foot{border-top:1px solid var(--line);padding:9px 13px;color:var(--muted);font-size:12px}
+    #bank-collection-workspace .bc-pair{display:grid;grid-template-columns:minmax(155px, .56fr) minmax(0,1.44fr);gap:12px;align-items:start}
+    #bank-collection-workspace .bc-list{display:grid}
+    #bank-collection-workspace .bc-list button{background:var(--paper);color:var(--ink);border:0;border-top:1px solid var(--line);display:grid;text-align:left;gap:3px;padding:10px 12px;overflow-wrap:anywhere}
+    #bank-collection-workspace .bc-list button[aria-pressed="true"]{background:var(--mint);box-shadow:inset 3px 0 var(--active)}
+    #bank-collection-workspace .bc-list button:hover{background:var(--soft)}
+    #bank-collection-workspace .bc-list button small{overflow-wrap:anywhere}
+    #bank-collection-workspace .bc-tabs{display:flex;gap:13px;border-bottom:1px solid var(--line)}
+    #bank-collection-workspace .bc-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);padding:6px 2px}
+    #bank-collection-workspace .bc-tabs button[aria-pressed="true"]{border-color:var(--active);color:var(--active);font-weight:650}
+    #bank-collection-workspace .bc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    #bank-collection-workspace .bc-field{display:grid;align-content:start;gap:4px;min-width:0;color:var(--ink);font-size:13px}
+    #bank-collection-workspace .bc-full{grid-column:1/-1}
+    #bank-collection-workspace input:not([type="checkbox"]),#bank-collection-workspace select,#bank-collection-workspace textarea{width:100%;min-width:0;min-height:36px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+    #bank-collection-workspace textarea{resize:vertical;min-height:63px}
+    #bank-collection-workspace .bc-check{display:flex;align-items:center;gap:7px;min-height:34px}
+    #bank-collection-workspace .bc-note{border-left:3px solid var(--active);background:var(--mint);color:var(--mint-ink);padding:8px 10px;border-radius:4px}
+    #bank-collection-workspace .bc-alert{border-left:3px solid var(--red-ink);background:var(--red);color:var(--red-ink);padding:8px 10px;border-radius:4px}
+    #bank-collection-workspace .bc-empty{padding:25px 15px;text-align:center;color:var(--muted);display:grid;justify-items:center;gap:7px}
+    #bank-collection-workspace .bc-empty h3{color:var(--ink)}
+    #bank-collection-workspace .bc-padding{padding:13px 14px}
+    #bank-collection-workspace .bc-site-title{display:grid;gap:2px;overflow-wrap:anywhere}
+    #bank-collection-workspace .bc-actions{white-space:nowrap;text-align:right}
+    #bank-collection-workspace .bc-review-cell{min-width:60px;max-width:190px;overflow-wrap:anywhere}
+    #bank-collection-workspace .bc-before{color:var(--red-ink)}
+    #bank-collection-workspace .bc-after{color:var(--mint-ink)}
+    #bank-collection-workspace .bc-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+    #bank-collection-workspace .bc-info div{display:grid;gap:3px;overflow-wrap:anywhere}
+    #bank-collection-workspace .bc-number{font-variant-numeric:tabular-nums}
+    #bank-collection-workspace .bc-pop{width:min(540px,calc(100% - 24px));max-width:540px;max-height:calc(100% - 18px);overflow:auto;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:11px;box-shadow:0 14px 50px #0a192955;padding:16px}
+    #bank-collection-workspace .bc-pop::backdrop{background:#09182775}
+    #bank-collection-workspace .bc-pop form{display:grid;gap:13px}
+    #bank-collection-workspace .bc-notice{display:grid;gap:5px}
+    #bank-collection-workspace .bc-notice:empty{display:none}
+    #bank-collection-workspace .bc-main>.bc-btn{justify-self:start}
+    #bank-collection-workspace .bc-icon{width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:15px;line-height:1}
+    #bank-collection-workspace .bc-mark .bc-icon{width:18px;height:18px}
+    @media(max-width:700px){#bank-collection-workspace .bc-shell{grid-template-columns:134px minmax(0,1fr)}#bank-collection-workspace .bc-main,#bank-collection-workspace .bc-top{padding-inline:13px}#bank-collection-workspace .bc-pair{grid-template-columns:1fr}}
+    @media(max-width:480px){#bank-collection-workspace .bc-shell{grid-template-columns:1fr}#bank-collection-workspace .bc-rail{padding:10px;gap:8px}#bank-collection-workspace .bc-nav{display:flex;flex-wrap:wrap}#bank-collection-workspace .bc-nav button{width:auto}#bank-collection-workspace h1{font-size:22px}#bank-collection-workspace .bc-fields,#bank-collection-workspace .bc-info{grid-template-columns:1fr}#bank-collection-workspace .bc-btn{min-height:39px}}
+    @media(pointer:coarse){#bank-collection-workspace .bc-btn,#bank-collection-workspace .bc-nav button,#bank-collection-workspace .bc-tabs button,#bank-collection-workspace input:not([type="checkbox"]),#bank-collection-workspace select{min-height:44px}}
+  </style>
+  <div class="bc-shell">
+    <aside class="bc-rail">
+      <div class="bc-brand"><span class="bc-mark"><i data-lucide="landmark" aria-hidden="true" class="bc-icon">▥</i></span><strong>银行信息采集</strong></div>
+      <nav aria-label="工作区" class="bc-nav"></nav>
+    </aside>
+    <div class="bc-content">
+      <header class="bc-top"><div class="bc-crumb"></div><label class="bc-identity">预览身份 <select aria-label="预览身份" name="identity"><option value="maker">张三 · Maker</option><option value="checker">李四 · Checker</option><option value="viewer">王宁 · 结果查看</option><option value="dual">张三 · 双角色</option></select></label></header>
+      <main class="bc-main"></main>
+    </div>
+  </div>
+  <dialog class="bc-pop" aria-labelledby="bc-dialog-title"></dialog>
+  <script>
+  (() => {
+    const root = document.getElementById('bank-collection-workspace');
+    const main = root.querySelector('main');
+    const nav = root.querySelector('nav');
+    const crumb = root.querySelector('.bc-crumb');
+    const modal = root.querySelector('dialog');
+    const identity = root.querySelector('[name="identity"]');
+    const stamp = '2026-12-09 09:00';
+    const people = {maker:{name:'张三',staff:'45671234',maker:true},checker:{name:'李四',staff:'87654321',checker:true},dual:{name:'张三',staff:'45671234',maker:true,checker:true},viewer:{name:'王宁',staff:'90123456',results:true}};
+    const defaultSettings = {site_name:'',is_enabled:true,user_agent:'BankPublicInfoCollector/1.0',accept_header:'',accept_language:'zh-CN',timeout_seconds:10,min_interval_seconds:2,max_retries:1};
+    const editMark = {by:'张三',at:'2026-12-09 08:40'};
+    const itemSeeds = [{id:301,data_item_key:'demand_deposit_rate',data_item_name:'活期存款利率',selector_type:'css',selector:'#demand-rate',extract:'text',attribute_name:'',data_type:'percent',audit:editMark},{id:302,data_item_key:'one_year_rate',data_item_name:'一年期存款利率',selector_type:'xpath',selector:'//tr[@id="one-year"]/td[2]/text()',extract:'',attribute_name:'',data_type:'percent',audit:editMark}];
+    const pageSeeds = [{id:201,page_key:'deposit_rates',page_name:'人民币存款挂牌利率',page_url:'https://demo-bank.example/rates',items:itemSeeds,audit:editMark},{id:202,page_key:'customer_service',page_name:'客户服务',page_url:'https://demo-bank.example/contact',items:[{id:303,data_item_key:'phone',data_item_name:'客服电话',selector_type:'css',selector:'.service-phone',extract:'text',attribute_name:'',data_type:'text',audit:editMark}],audit:editMark}];
+    const copy = value => JSON.parse(JSON.stringify(value));
+    const settings = (name, extra={}) => ({...defaultSettings,site_name:name,...extra});
+    const v = (id,no,status,config,pages=[],base=null,maker='张三',staff='45671234') => ({id,no,status,settings:config,pages:copy(pages),base,maker,staff,submitted:status==='draft'?'':stamp,reviewed:status==='approved'||status==='archived'?'2026-12-08 16:00':'',checker:status==='approved'||status==='archived'?'李四':'',comment:''});
+    const seed = [
+      {id:1,key:'haicheng_bank',versions:[v(101,1,'archived',settings('海城银行'),pageSeeds),v(102,2,'approved',settings('海城银行'),pageSeeds,101),v(103,3,'pending',settings('海城银行',{timeout_seconds:15}),pageSeeds,102)]},
+      {id:2,key:'dongyuan_bank',versions:[v(104,1,'approved',settings('东源银行'),pageSeeds),v(105,2,'pending',settings('东源银行',{is_enabled:false}),pageSeeds,104,'赵晴','56781234')]},
+      {id:3,key:'mingze_bank',versions:[v(106,1,'approved',settings('明泽银行',{is_enabled:false}),pageSeeds),v(107,2,'draft',settings('明泽银行'),pageSeeds,106)]},
+      {id:4,key:'xinchuan_bank',versions:[v(108,1,'archived',settings('新川银行'),pageSeeds),v(109,2,'approved',settings('新川银行'),pageSeeds,108),v(110,3,'pending',settings('新川银行',{timeout_seconds:18}),pageSeeds,108,'赵晴','56781234')]}
+    ];
+    seed[0].versions[2].pages[0].items[0].selector = '#demand-rate-current';
+    seed[1].versions[1].pages[0].items[1].change = 'deleted';
+    const batchData = [
+      {key:'20261209T070000Z',time:'2026-12-09 15:00',utc:'2026-12-09T07:00:00Z',rows:[
+        ['海城银行','haicheng_bank','人民币存款挂牌利率','rates','活期存款利率','demand_deposit_rate','percent','0.20%','0.0020','v2',102,'成功',''],
+        ['海城银行','haicheng_bank','人民币存款挂牌利率','rates','一年期存款利率','one_year_rate','percent','1.25%','0.0125','v2',102,'成功',''],
+        ['海城银行','haicheng_bank','客户服务','contact','客服电话','phone','text','95580','95580','v2',102,'成功',''],
+        ['东源银行','dongyuan_bank','人民币存款挂牌利率','rates','活期存款利率','demand_deposit_rate','percent','','','v1',104,'未匹配','选择器未匹配到内容'],
+        ['东源银行','dongyuan_bank','人民币存款挂牌利率','rates','一年期存款利率','one_year_rate','percent','—','','v1',104,'转换失败','原始文本无法转换为百分比'],
+        ['新川银行','xinchuan_bank','客户服务','contact','客服电话','phone','text','','','v2',109,'页面抓取失败','请求超时'],
+        ['新川银行','xinchuan_bank','人民币存款挂牌利率','rates','一年期存款利率','one_year_rate','percent','','','v2',109,'多匹配','匹配到多个文本值'],
+        ['东源银行','dongyuan_bank','客户服务','contact','客服电话','phone','text','','','v1',104,'空值','页面返回空文本'],
+        ['新川银行','xinchuan_bank','人民币存款挂牌利率','rates','活期存款利率','demand_deposit_rate','percent','','','v2',109,'选择器错误','解析时选择器发生错误']
+      ]},
+      {key:'20261209T010000Z',time:'2026-12-09 09:00',utc:'2026-12-09T01:00:00Z',rows:[
+        ['海城银行','haicheng_bank','人民币存款挂牌利率','rates','活期存款利率','demand_deposit_rate','percent','0.20%','0.0020','v2',102,'成功',''],
+        ['东源银行','dongyuan_bank','客户服务','contact','客服电话','phone','text','95516','95516','v1',104,'成功','']
+      ]},
+      {key:'20261208T070000Z',time:'2026-12-08 15:00',utc:'2026-12-08T07:00:00Z',rows:[]}
+    ];
+    const initial = {role:'maker',view:'sites',sites:seed,seq:900,siteId:1,versionId:103,pageId:201,tab:'pages',batch:0,resultPage:1};
+    const restored = window.openai?.widgetState?.privateContent;
+    let state = restored?.schema===1 && restored.state?.sites ? restored.state : initial;
+    let notices = '';
+    let lastFocus = null;
+    const esc = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const glyphs = {'landmark':'▥','list-tree':'☷','clipboard-check':'☑','table-2':'▤','plus':'+','arrow-left':'‹','download':'↓','chevron-right':'›','pencil':'✎','file-text':'▧','history':'◷','settings':'⚙','check':'✓','circle-alert':'!'};
+    const icon = name => `<i data-lucide="${name}" aria-hidden="true" class="bc-icon">${glyphs[name] || ''}</i>`;
+    const btn = (label,action,id='',kind='',symbol='') => `<button type="button" class="bc-btn ${kind?'bc-'+kind:''}" data-action="${action}" ${id!==''?`data-id="${id}"`:''}>${symbol?icon(symbol):''}${label}</button>`;
+    const labels = {draft:['草稿','blue'],pending:['待审批','amber'],approved:['已生效','mint'],rejected:['已驳回','red'],archived:['已归档','']};
+    const badge = (label,tone='') => `<span class="bc-badge ${tone?'bc-'+tone:''}">${label}</span>`;
+    const status = key => badge(...labels[key]);
+    const person = () => people[state.role];
+    const currentSite = () => state.sites.find(site=>site.id===state.siteId);
+    const currentVersion = () => currentSite()?.versions.find(ver=>ver.id===state.versionId);
+    const currentPage = () => currentVersion()?.pages.find(page=>page.id===state.pageId && page.change!=='deleted');
+    const approved = site => site.versions.find(ver=>ver.status==='approved');
+    const latest = site => site.versions.at(-1);
+    const now = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',dateStyle:'short',timeStyle:'short'}).format(new Date());
+    const audit = () => ({by:person().name,at:now()});
+    const alive = rows => rows.filter(row=>row.change!=='deleted');
+    const id = () => ++state.seq;
+    const allowed = view => view==='reviews'||view==='review' ? person().checker : view==='results' ? person().results : person().maker;
+    const defaultView = () => person().maker?'sites':person().checker?'reviews':'results';
+    const light = () => { try{window.lucide?.createIcons({attrs:{width:16,height:16}});}catch{} };
+    const save = () => {
+      const privateContent = {schema:1,state};
+      if (JSON.stringify(privateContent).length<=15000) window.openai?.setWidgetState?.({modelContent:{role:state.role,screen:state.view},privateContent})?.catch?.(()=>{});
+    };
+    const empty = (title,body,control='') => `<div class="bc-empty">${icon('file-text')}<h3>${title}</h3><p>${body}</p>${control}</div>`;
+    const head = (title,subtitle,actions='') => `<div class="bc-head"><div><h1>${title}</h1>${subtitle?`<p>${subtitle}</p>`:''}</div><div class="bc-row">${actions}</div></div>`;
+    const alert = () => `<div class="bc-notice" aria-live="polite">${notices}</div>`;
+    const setNotice = (message,error=false) => {notices=`<p class="${error?'bc-alert':'bc-note'}" ${error?'role="alert"':''}>${esc(message)}</p>`;};
+    const table = (headers,rows) => `<div class="bc-tablewrap"><table><thead><tr>${headers.map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    const surface = (title,action,inside,foot='') => `<section class="bc-surface"><div class="bc-surface-head"><h2>${title}</h2>${action}</div>${inside}${foot?`<div class="bc-foot">${foot}</div>`:''}</section>`;
+    const pending = () => state.sites.flatMap(site=>site.versions.filter(ver=>ver.status==='pending').map(ver=>({site,ver})));
+    const activeName = site => (approved(site)||latest(site))?.settings.site_name || site.key;
+    function render() {
+      if (!allowed(state.view)) state.view=defaultView();
+      const activeNav = state.view==='review'?'reviews':['site','draft'].includes(state.view)?'sites':state.view;
+      const links = [['sites','站点规则','list-tree'],['reviews','审批工作台','clipboard-check'],['results','采集结果','table-2']];
+      nav.innerHTML = links.filter(([view])=>allowed(view)).map(([view,label,symbol])=>`<button type="button" data-action="go" data-id="${view}" ${activeNav===view?'aria-current="page"':''}>${icon(symbol)}${label}${view==='reviews'&&pending().length?`<span class="bc-count">${pending().length}</span>`:''}</button>`).join('');
+      const screens={sites:'站点规则',site:'版本历史',draft:'规则草稿',reviews:'审批工作台',review:'审批详情',results:'采集结果'};
+      crumb.innerHTML = `工作区 ${icon('chevron-right')} <strong>${screens[state.view]}</strong>`;
+      identity.value=state.role;
+      const views={sites:renderSites,site:renderSite,draft:renderDraft,reviews:renderReviews,review:renderReview,results:renderResults};
+      main.innerHTML=views[state.view]();
+      light();
+    }
+    function renderSites(){
+      const rows=state.sites.map(site=>{
+        const live=approved(site), newest=latest(site);
+        return `<tr><td><div class="bc-site-title"><strong>${esc(activeName(site))}</strong><small><code>${esc(site.key)}</code></small></div></td><td>${live?`<span class="bc-number">v${live.no}</span>`:'—'}</td><td>${live?live.settings.is_enabled?badge('已启用','mint'):badge('已停采'):badge('未生效')}</td><td>${newest?status(newest.status):'—'}</td><td class="bc-actions">${btn('查看版本','site',site.id,'quiet','chevron-right')}</td></tr>`;
+      });
+      return head('站点规则','管理站点、编辑草稿并查看规则版本。',btn('新建站点','new-site','','primary','plus'))+alert()+surface('站点列表','',rows.length?table(['站点','生效版本','采集状态','最新版本','操作'],rows):empty('暂无站点','创建站点后可配置第一份规则。'),`共 ${rows.length} 个站点`);
+    }
+    function renderSite(){
+      const site=currentSite();
+      if (!site) return renderSites();
+      const live=approved(site);
+      const rows=[...site.versions].reverse().filter(ver=>ver.status!=='draft'||ver.staff===person().staff).map(ver=>`<tr><td><strong>v${ver.no}</strong></td><td>${status(ver.status)}</td><td>${esc(ver.maker)}<br><small>${esc(ver.submitted||'尚未提交')}</small></td><td>${esc(ver.checker||'—')}<br><small>${esc(ver.comment||ver.reviewed)}</small></td><td class="bc-actions">${ver.status==='draft'?btn('继续编辑','open-draft',ver.id,'quiet','pencil'):'—'}</td></tr>`);
+      return btn('返回站点','go','sites','quiet','arrow-left')+head(esc(activeName(site)),`<code>${esc(site.key)}</code> · ${live?`生效版本 v${live.no} · ${live.settings.is_enabled?'已启用':'已停用'}`:'待首次批准'}`,btn(live?'从生效版创建草稿':'创建首份草稿','new-draft','','primary','plus'))+alert()+surface('版本历史','',rows.length?table(['版本','状态','Maker／提交时间','Checker／审批信息','操作'],rows):empty('暂无规则版本','从站点设置开始创建草稿。'),`共 ${rows.length} 个版本`);
+    }
+    const field = (label,name,value='',opts={}) => `<label class="bc-field ${opts.full?'bc-full':''}"><span>${label}</span>${opts.area?`<textarea name="${name}" ${opts.required?'required':''}>${esc(value)}</textarea>`:`<input name="${name}" type="${opts.type||'text'}" value="${esc(value)}" ${opts.required?'required':''} ${opts.readonly?'readonly':''} ${opts.min!=null?`min="${opts.min}"`:''} ${opts.step?`step="${opts.step}"`:''}>`}</label>`;
+    const select = (label,name,value,options) => `<label class="bc-field"><span>${label}</span><select name="${name}">${options.map(([key,text])=>`<option value="${key}" ${key===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
+    const fields = body => `<div class="bc-fields">${body}</div>`;
+    const settingFields = conf => fields(field('站点名称','site_name',conf.site_name,{required:true})+field('User-Agent','user_agent',conf.user_agent,{required:true})+field('Accept','accept_header',conf.accept_header)+field('Accept-Language','accept_language',conf.accept_language)+field('请求超时（秒）','timeout_seconds',conf.timeout_seconds,{type:'number',required:true,min:1})+field('请求间隔（秒）','min_interval_seconds',conf.min_interval_seconds,{type:'number',required:true,min:0,step:'any'})+field('最大重试次数','max_retries',conf.max_retries,{type:'number',required:true,min:0})+`<label class="bc-check"><input type="checkbox" name="is_enabled" ${conf.is_enabled?'checked':''}>获批后启用采集</label>`);
+    function renderDraft(){
+      const ver=currentVersion(), site=currentSite();
+      if (!ver||ver.status!=='draft'||ver.staff!==person().staff) return renderSite();
+      const pages=alive(ver.pages), p=currentPage()||pages[0];
+      if (p) state.pageId=p.id;
+      const base=site.versions.find(item=>item.id===ver.base);
+      const submenu=`<div class="bc-tabs" aria-label="草稿配置"><button type="button" data-action="tab" data-id="pages" aria-pressed="${state.tab==='pages'}">页面与数据项</button><button type="button" data-action="tab" data-id="settings" aria-pressed="${state.tab==='settings'}">站点设置</button></div>`;
+      let content='';
+      if(state.tab==='settings') content=surface('站点请求设置','',`<form class="bc-padding bc-stack" data-form="settings">${settingFields(ver.settings)}<div role="alert" data-error></div><div class="bc-row"> <button class="bc-btn bc-primary" type="submit">保存站点设置</button></div></form>`);
+      else {
+        const list=pages.length?`<div class="bc-list">${pages.map(page=>`<button type="button" data-action="select-page" data-id="${page.id}" aria-pressed="${page.id===p?.id}"><strong>${esc(page.page_name)}</strong><small>${alive(page.items).length} 个数据项 · <code>${esc(page.page_key)}</code></small></button>`).join('')}</div>`:empty('暂无页面','添加第一个采集页面。');
+        const itemRows=p?alive(p.items).map(item=>`<tr><td><div class="bc-site-title"><strong>${esc(item.data_item_name)}</strong><small><code>${esc(item.data_item_key)}</code></small></div></td><td>${badge(item.selector_type==='xpath'?'XPath':'CSS','blue')}<br><code>${esc(item.selector)}</code></td><td><code>${esc(item.data_type)}</code></td><td class="bc-actions">${btn('编辑','edit-item',item.id,'quiet')} ${btn('删除','delete-item',item.id,'quiet')}</td></tr>`):[];
+        const detail=p?`<div class="bc-stack">${surface(esc(p.page_name),`<div class="bc-row">${btn('编辑页面','edit-page','','quiet','pencil')}${btn('删除页面','delete-page','','quiet')}</div>`,`<div class="bc-padding"><code>${esc(p.page_url)}</code>${p.audit?`<br><small>变更人 ${esc(p.audit.by)} · ${esc(p.audit.at)}</small>`:''}</div>`)}${surface('数据项',btn('新增数据项','add-item','','','plus'),itemRows.length?table(['名称','选择器','类型','操作'],itemRows):empty('暂无数据项','为这个页面添加 XPath 或 CSS 提取规则。'))}</div>`:surface('页面配置','',empty('请选择或新增页面','页面和数据项可以分别保存。'));
+        content=`<div class="bc-pair">${surface('采集页面',btn('新增页面','add-page','','quiet','plus'),list)}${detail}</div>`;
+      }
+      return btn('返回版本历史','site',site.id,'quiet','arrow-left')+head(esc(ver.settings.site_name),`草稿 v${ver.no} · ${base?`基础版本 v${base.no}`:'首次配置'}`,btn('提交审批','submit','','primary','check'))+alert()+submenu+content;
+    }
+    function renderReviews(){
+      const rows=pending().map(({site,ver})=>`<tr><td><strong>${esc(ver.settings.site_name)}</strong><br><small><code>${esc(site.key)}</code></small></td><td>v${ver.no}</td><td>${esc(ver.maker)}<br><small>${ver.staff}</small></td><td class="bc-number">${esc(ver.submitted)}</td><td class="bc-actions">${btn('审阅配置','review',ver.id,'quiet','chevron-right')}</td></tr>`);
+      return head('审批工作台','审阅站点规则的配置差异。')+alert()+surface('待审版本',badge(`${rows.length} 项待审`,'amber'),rows.length?table(['站点','版本','提交人','提交时间','操作'],rows):empty('暂无待审版本','Maker 提交后，规则将列在这里。'));
+    }
+    const settingKeys = {site_name:'站点名称',is_enabled:'启用采集',user_agent:'User-Agent',accept_header:'Accept',accept_language:'Accept-Language',timeout_seconds:'请求超时（秒）',min_interval_seconds:'请求间隔（秒）',max_retries:'最大重试次数'};
+    const pageKeys = {page_name:'页面名称',page_url:'页面 URL'};
+    const itemKeys = {data_item_name:'数据项名称',selector_type:'选择器类型',selector:'选择器',extract:'提取目标',attribute_name:'属性名称',data_type:'数据类型'};
+    const diffVal = value => value===true?'启用':value===false?'停用':value==null||value===''?'—':esc(value);
+    function changes(site,ver){
+      const base=site.versions.find(older=>older.id===ver.base);
+      const out=[];
+      const compare=(scope,before,after,keys)=>{
+        const type=!before?'新增':!after?'删除':'修改';
+        for(const [key,label] of Object.entries(keys)){
+          const b=before?.[key],a=after?.[key];
+          if(b!==a&&(b!==undefined&&b!==''||a!==undefined&&a!=='')) out.push({scope,label,b,a,type});
+        }
+      };
+      compare('站点设置',base?.settings,ver.settings,settingKeys);
+      const scan=(oldRows,newRows,key,fn)=>{
+        const left=new Map(alive(oldRows||[]).map(row=>[row[key],row]));
+        const right=new Map(alive(newRows||[]).map(row=>[row[key],row]));
+        for(const rowKey of new Set([...left.keys(),...right.keys()])) fn(left.get(rowKey),right.get(rowKey));
+      };
+      scan(base?.pages,ver.pages,'page_key',(before,after)=>{
+        const page=after||before;
+        compare(`页面 · ${page.page_name}`,before,after,pageKeys);
+        scan(before?.items,after?.items,'data_item_key',(bi,ai)=>compare(`数据项 · ${(ai||bi).data_item_name}`,bi,ai,itemKeys));
+      });
+      return out;
+    }
+    function renderReview(){
+      const ver=currentVersion(), site=currentSite();
+      if(!ver||!site) return renderReviews();
+      const base=site.versions.find(candidate=>candidate.id===ver.base);
+      const rows=changes(site,ver).map(change=>`<tr><td><strong>${esc(change.label)}</strong><br><small>${esc(change.scope)}</small></td><td>${badge(change.type,change.type==='新增'?'mint':change.type==='删除'?'red':'blue')}</td><td class="bc-review-cell bc-before"><code>${diffVal(change.b)}</code></td><td class="bc-review-cell bc-after"><code>${diffVal(change.a)}</code></td></tr>`);
+      const self=ver.staff===person().staff;
+      const controls=ver.status==='pending'&&!self?`${btn('驳回','decision','reject','danger')}${btn('批准','decision','approve','primary','check')}`:'';
+      return btn('返回待审列表','go','reviews','quiet','arrow-left')+head(esc(ver.settings.site_name),`规则版本 v${ver.no} · ${base?`基础版本 v${base.no}`:'首次配置'}`,`${status(ver.status)}${controls}`)+alert()+(self&&ver.status==='pending'?`<p class="bc-alert" role="alert">当前员工是该版本的提交人，审批操作不可用。</p>`:'')+surface('提交信息','',`<div class="bc-info"><div><small>Maker</small><strong>${esc(ver.maker)} · ${ver.staff}</strong></div><div><small>提交时间（北京时间）</small><strong class="bc-number">${esc(ver.submitted||'—')}</strong></div><div><small>审批信息</small><strong>${esc(ver.checker||'待处理')}</strong><small>${esc(ver.comment||ver.reviewed)}</small></div></div>`)+surface('配置差异',`<small>${rows.length} 个字段变化</small>`,rows.length?table(['配置字段','变更','原值','新值'],rows):empty('暂无配置差异','本次版本的配置值与基础版本一致。'));
+    }
+    const resultType={'成功':'succeeded','页面抓取失败':'page_failed','未匹配':'no_match','多匹配':'multiple_matches','空值':'empty_value','选择器错误':'selector_error','转换失败':'conversion_failed'};
+    const quoteCsv = value => /[",\n\r]/.test(String(value))?'"'+String(value).replace(/"/g,'""')+'"':value;
+    function csv(batch){
+      const headers=['scheduled_at','fetched_at','site_key','site_name','page_name','page_url','data_item_key','data_item_name','data_type','raw_value','normalized_value','rule_site_version_id','status','error_message'];
+      return [headers,...batch.rows.map(r=>[batch.utc,r[11]==='页面抓取失败'?'':batch.utc,r[1],r[0],r[2],`https://${r[1].replaceAll('_','-')}.example/${r[3]}`,r[5],r[4],r[6],r[7],r[8],r[10],resultType[r[11]],r[12]])].map(row=>row.map(quoteCsv).join(',')).join('\r\n')+'\r\n';
+    }
+    function renderResults(){
+      const batch=batchData[state.batch]||batchData[0], pageSize=4, total=batch.rows.length, pages=Math.max(1,Math.ceil(total/pageSize));
+      const rows=batch.rows.slice((state.resultPage-1)*pageSize,state.resultPage*pageSize).map(r=>`<tr><td><strong>${esc(r[0])}</strong><br><small>${esc(r[2])}</small></td><td><strong>${esc(r[4])}</strong><br><small><code>${esc(r[5])}</code></small></td><td><code>${esc(r[7]||'—')}</code></td><td><code>${esc(r[8]||'—')}</code></td><td>${badge(r[11],r[11]==='成功'?'mint':r[11]==='未匹配'?'amber':'red')}${r[12]?`<br><small>${esc(r[12])}</small>`:''}</td><td class="bc-number">${esc(r[9])}</td></tr>`);
+      const selector=`<label class="bc-field">批次时间（北京时间）<select name="batch">${batchData.map((entry,i)=>`<option value="${i}" ${i===state.batch?'selected':''}>${entry.time}</option>`).join('')}</select></label>`;
+      const footer=`<div class="bc-row bc-spread"><span>共 ${total} 条结果</span><div class="bc-row"><button type="button" class="bc-btn" data-action="result-prev" ${state.resultPage<=1?'disabled':''}>上一页</button><span class="bc-number">${state.resultPage} / ${pages}</span><button type="button" class="bc-btn" data-action="result-next" ${state.resultPage>=pages?'disabled':''}>下一页</button></div></div>`;
+      return head('采集结果','按批次查看已发布的采集数据。',btn('下载 CSV','show-csv','','primary','download'))+alert()+surface('批次查询',selector,rows.length?table(['站点／页面','数据项','原始值','转换值','状态','规则版本'],rows):empty('该批次暂无数据行','仍可下载本批次的 CSV 表头。'),footer);
+    }
+    function showModal(title,form,inside,label='保存',kind='primary'){
+      lastFocus=document.activeElement;
+      modal.innerHTML=`<form data-form="${form}"><h2 id="bc-dialog-title">${title}</h2>${inside}<div data-error role="alert"></div><div class="bc-row"><button type="button" class="bc-btn" data-action="close">取消</button><button type="submit" class="bc-btn bc-${kind}">${label}</button></div></form>`;
+      if(!modal.open) modal.showModal();
+      light();
+    }
+    modal.addEventListener('close',()=>{if(lastFocus?.isConnected) lastFocus.focus();});
+    const options={selector:[['css','CSS'],['xpath','XPath']],extract:[['text','文本'],['attribute','属性']],type:[['text','文本'],['integer','整数'],['decimal','小数'],['date','日期'],['percent','百分比']]};
+    function itemDialog(item){
+      showModal(item?'编辑数据项':'新增数据项',item?`item:${item.id}`:'item',fields(field('数据项标识','data_item_key',item?.data_item_key,{required:true,readonly:!!item})+field('数据项名称','data_item_name',item?.data_item_name,{required:true})+select('选择器类型','selector_type',item?.selector_type||'css',options.selector)+select('目标数据类型','data_type',item?.data_type||'text',options.type)+field('选择器表达式','selector',item?.selector,{required:true,area:true,full:true})+select('CSS 提取目标','extract',item?.extract||'text',options.extract)+field('属性名称','attribute_name',item?.attribute_name)));
+      syncItem();
+    }
+    function syncItem(){
+      const form=modal.querySelector('form[data-form^="item"]');
+      if(!form) return;
+      const css=form.elements.selector_type.value==='css',attr=css&&form.elements.extract.value==='attribute';
+      form.elements.extract.closest('label').hidden=!css;
+      form.elements.attribute_name.closest('label').hidden=!attr;
+      form.elements.attribute_name.required=attr;
+    }
+    function pageDialog(p){
+      showModal(p?'编辑页面':'新增页面',p?`page:${p.id}`:'page',fields(field('页面标识','page_key',p?.page_key,{required:true,readonly:!!p})+field('页面名称','page_name',p?.page_name,{required:true})+field('页面 URL','page_url',p?.page_url,{required:true,type:'url',full:true})));
+    }
+    function makeDraft(site,conf){
+      const base=approved(site);
+      const pages=base?alive(base.pages).map(source=>({...copy(source),id:id(),items:alive(source.items).map(item=>({...copy(item),id:id()}))})):[];
+      const ver=v(id(),Math.max(0,...site.versions.map(row=>row.no))+1,'draft',conf||copy(base.settings),pages,base?.id||null,person().name,person().staff);
+      site.versions.push(ver);
+      state.versionId=ver.id;
+      state.pageId=ver.pages[0]?.id;
+      state.tab='pages';state.view='draft';
+    }
+    function click(event){
+      const node=event.target.closest('[data-action]');
+      if(!node||!root.contains(node)) return;
+      const action=node.dataset.action, value=node.dataset.id, number=Number(value);
+      notices='';
+      if(action==='close'){modal.close();return;}
+      if(action==='go') state.view=value;
+      if(action==='site'){state.siteId=number;state.view='site';}
+      if(action==='new-site'){showModal('新建站点','site',fields(field('站点标识','site_key','',{required:true,full:true})), '创建站点');return;}
+      if(action==='new-draft'){
+        const site=currentSite();
+        if(approved(site)) makeDraft(site);
+        else{showModal('配置首份草稿','draft',settingFields(defaultSettings),'创建草稿');return;}
+      }
+      if(action==='open-draft'){state.versionId=number;state.pageId=null;state.tab='pages';state.view='draft';}
+      if(action==='tab') state.tab=value;
+      if(action==='select-page') state.pageId=number;
+      if(action==='add-page'||action==='edit-page'){pageDialog(action==='edit-page'?currentPage():null);return;}
+      if(action==='add-item'||action==='edit-item'){itemDialog(action==='edit-item'?currentPage().items.find(it=>it.id===number):null);return;}
+      if(action==='delete-page'||action==='delete-item'){showModal(action==='delete-page'?'删除页面':'删除数据项',`remove:${action==='delete-page'?'page':number}`,`<p>${action==='delete-page'?'页面及其数据项会从本草稿移除。':'这条数据项会从本草稿移除。'}</p>`,'确认删除','danger');return;}
+      if(action==='submit'){
+        const ver=currentVersion();
+        showModal('提交整版规则','submit',`<p>即将提交 v${ver.no}。提交后可在版本历史查看审批状态。</p>`,'提交审批');return;
+      }
+      if(action==='review'){
+        const site=state.sites.find(s=>s.versions.some(ver=>ver.id===number));
+        state.siteId=site.id;state.versionId=number;state.view='review';
+      }
+      if(action==='decision'){
+        const ver=currentVersion();
+        if(ver.status!=='pending'||ver.staff===person().staff) return;
+        if(value==='approve'&&(approved(currentSite())?.id||null)!==ver.base) setNotice('基础版本已过期，请 Maker 基于当前生效版本重新提交。',true);
+        else{showModal(value==='approve'?'批准规则版本':'驳回规则版本',`decision:${value}`,field('审批意见（可选）','comment','',{area:true}),value==='approve'?'确认批准':'确认驳回',value==='approve'?'primary':'danger');return;}
+      }
+      if(action==='show-csv'){
+        const batch=batchData[state.batch], name=`crawl_${batch.key}.csv`, data=csv(batch);
+        showModal('下载 CSV','csv',`<small>${name}</small><label class="bc-field">CSV 内容<textarea name="csv_text" rows="6" readonly>${esc(data)}</textarea></label><div class="bc-row"><a class="bc-btn bc-primary" download="${name}" href="data:text/csv;charset=utf-8,${encodeURIComponent('\uFEFF'+data)}">${icon('download')} 保存文件</a>${btn('选中文本','select-csv')}${btn('关闭','close')}</div>`,'关闭');
+        modal.querySelector('form > div:last-child').hidden=true;
+        return;
+      }
+      if(action==='select-csv'){const area=modal.querySelector('[name="csv_text"]');area.focus();area.select();return;}
+      if(action==='result-prev') state.resultPage=Math.max(1,state.resultPage-1);
+      if(action==='result-next') state.resultPage=Math.min(Math.ceil(batchData[state.batch].rows.length/4),state.resultPage+1);
+      render();save();
+    }
+    const keyPattern=/^[a-z0-9][a-z0-9_-]*$/;
+    const values = form => Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,String(value).trim()]));
+    function config(form){
+      const data=values(form);
+      if(!data.site_name||!data.user_agent) throw Error('请填写站点名称和 User-Agent。');
+      return {...data,is_enabled:form.elements.is_enabled.checked,timeout_seconds:Number(data.timeout_seconds),min_interval_seconds:Number(data.min_interval_seconds),max_retries:Number(data.max_retries)};
+    }
+    function selectorOK(data){
+      if(!data.selector) throw Error('请输入选择器表达式。');
+      try{
+        if(data.selector_type==='css') document.createElement('div').querySelector(data.selector);
+        else document.createExpression(data.selector,null);
+      }catch{throw Error('选择器语法无效，请检查表达式。');}
+      if(data.selector_type==='xpath'){data.extract='';data.attribute_name='';}
+      else if(data.extract!=='attribute') data.attribute_name='';
+    }
+    function submit(event){
+      const form=event.target;
+      if(!form.dataset.form) return;
+      event.preventDefault();
+      const [mode,sub]=form.dataset.form.split(':');
+      const data=values(form), site=currentSite(), ver=currentVersion(), p=currentPage();
+      try{
+        if(mode==='site'){
+          if(!keyPattern.test(data.site_key)) throw Error('站点标识须以小写字母或数字开头，可使用下划线和连字符。');
+          if(state.sites.some(entry=>entry.key===data.site_key)) throw Error('站点标识已存在。');
+          const entry={id:id(),key:data.site_key,versions:[]};
+          state.sites.push(entry);state.siteId=entry.id;state.view='site';setNotice('站点已创建。');
+        }
+        if(mode==='draft'){makeDraft(site,config(form));setNotice('草稿已创建。');}
+        if(mode==='settings'){ver.settings=config(form);setNotice('站点设置已保存。');}
+        if(mode==='page'){
+          if(!keyPattern.test(data.page_key)||!data.page_name) throw Error('请输入有效页面标识和页面名称。');
+          if(!/^https?:\/\//i.test(data.page_url)) throw Error('页面 URL 必须以 http:// 或 https:// 开头。');
+          const record=ver.pages.find(page=>page.id===Number(sub));
+          if(!record&&ver.pages.some(page=>page.page_key===data.page_key)) throw Error('此版本已经存在相同的页面标识。');
+          if(record){
+            if(record.page_name!==data.page_name||record.page_url!==data.page_url) Object.assign(record,data,{audit:audit(),change:'updated'});
+            state.pageId=record.id;
+          }else{const fresh={...data,id:id(),items:[],audit:audit(),change:'created'};ver.pages.push(fresh);state.pageId=fresh.id;}
+          setNotice('页面已保存。');
+        }
+        if(mode==='item'){
+          if(!keyPattern.test(data.data_item_key)||!data.data_item_name) throw Error('请输入有效数据项标识和数据项名称。');
+          selectorOK(data);
+          const record=p.items.find(item=>item.id===Number(sub));
+          if(!record&&p.items.some(item=>item.data_item_key===data.data_item_key)) throw Error('此页面已经存在相同的数据项标识。');
+          if(record){if(Object.keys(data).some(key=>record[key]!==data[key])) Object.assign(record,data,{audit:audit(),change:'updated'});}
+          else p.items.push({...data,id:id(),audit:audit(),change:'created'});
+          setNotice('数据项已保存。');
+        }
+        if(mode==='remove'){
+          if(sub==='page'){
+            p.change='deleted';p.audit=audit();
+            for(const item of alive(p.items)){item.change='deleted';item.audit=audit();}
+            state.pageId=alive(ver.pages)[0]?.id;
+          }else{const item=p.items.find(it=>it.id===Number(sub));item.change='deleted';item.audit=audit();}
+          setNotice(sub==='page'?'页面已从草稿移除。':'数据项已从草稿移除。');
+        }
+        if(mode==='submit'){ver.status='pending';ver.submitted=now();state.view='site';setNotice('整版规则已提交，等待 Checker 审批。');}
+        if(mode==='decision'){
+          if(ver.staff===person().staff||ver.status!=='pending') throw Error('该版本当前不可审批。');
+          if(sub==='approve'){
+            const live=approved(site);
+            if((live?.id||null)!==ver.base) throw Error('基础版本已过期，请 Maker 重新提交。');
+            if(live) live.status='archived';
+            ver.status='approved';
+          }else ver.status='rejected';
+          ver.checker=person().name;ver.reviewed=now();ver.comment=data.comment;
+          setNotice(sub==='approve'?'已批准。此版本现已生效。':'已驳回。已保存审批意见。');
+        }
+      }catch(error){const spot=form.querySelector('[data-error]');spot.innerHTML=`<p class="bc-alert">${esc(error.message)}</p>`;return;}
+      if(modal.open) modal.close();
+      render();save();
+    }
+    root.addEventListener('click',click);
+    root.addEventListener('submit',submit);
+    root.addEventListener('change',event=>{
+      if(event.target===identity){state.role=identity.value;state.view=defaultView();notices='';render();save();}
+      else if(event.target.name==='batch'){state.batch=Number(event.target.value);state.resultPage=1;render();save();}
+      else if(['selector_type','extract'].includes(event.target.name)) syncItem();
+    });
+    window.addEventListener('openai:set_globals',event=>{
+      const saved=event.detail?.globals?.widgetState?.privateContent;
+      if(saved?.schema===1&&saved.state?.sites&&!modal.open){state=saved.state;render();}
+    });
+    render();
+  })();
+  </script>
+</div>
+
+</body>
+</html>
